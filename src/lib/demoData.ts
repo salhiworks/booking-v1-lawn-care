@@ -12,6 +12,7 @@ export const DEMO_BUSINESS_SETTINGS = {
   business_address: '120 Greenfield Lane, Suite 4 · Cedar Hills',
   slot_interval_minutes: 30,
   booking_notice_hours: 4,
+  time_zone: 'America/New_York',
   created_at: NOW,
 }
 

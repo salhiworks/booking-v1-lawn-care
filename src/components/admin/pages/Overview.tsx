@@ -8,8 +8,9 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { supabase } from '../../../lib/supabase'
-import type { Appointment, Service } from '../../../types/database'
+import type { Appointment, BusinessSettings, Service } from '../../../types/database'
 import { formatPrice, timeLabel, toDateKey } from '../../../utils/format'
+import { businessToday, resolveTimeZone } from '../../../utils/businessTime'
 import { PageHeader, StatusBadge } from '../ui'
 
 export default function Overview() {
@@ -25,12 +26,15 @@ export default function Overview() {
   useEffect(() => {
     let cancelled = false
     ;(async () => {
-      const today = toDateKey(new Date())
-      const [appts, svc] = await Promise.all([
+      const [appts, svc, bs] = await Promise.all([
         supabase.from('appointments').select('*').order('appointment_date').order('start_time'),
         supabase.from('services').select('*'),
+        supabase.from('business_settings').select('*').order('created_at', { ascending: true }).limit(1).maybeSingle(),
       ])
       if (cancelled) return
+      // "Today" is the business day; the device date only if settings can't be read.
+      const zone = bs.error ? null : resolveTimeZone(bs.data as BusinessSettings | null)
+      const today = toDateKey(zone ? businessToday(zone) : new Date())
       const allAppointments = (appts.data ?? []) as Appointment[]
       const services = (svc.data ?? []) as Service[]
       const svcMap = new Map(services.map((s) => [s.id, s]))

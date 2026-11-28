@@ -13,6 +13,7 @@ import {
 import { supabase } from '../../../lib/supabase'
 import type { BusinessSettings } from '../../../types/database'
 import { PageHeader } from '../ui'
+import { DEFAULT_TIME_ZONE, timeZoneOptions } from '../../../utils/businessTime'
 
 type FormState = {
   business_name: string
@@ -31,7 +32,7 @@ const EMPTY: FormState = {
   business_address: '',
   slot_interval_minutes: 30,
   booking_notice_hours: 4,
-  time_zone: '',
+  time_zone: DEFAULT_TIME_ZONE,
 }
 
 export default function BusinessSettingsAdmin() {
@@ -60,7 +61,7 @@ export default function BusinessSettingsAdmin() {
           business_address: s.business_address ?? '',
           slot_interval_minutes: s.slot_interval_minutes ?? 30,
           booking_notice_hours: s.booking_notice_hours ?? 4,
-          time_zone: s.time_zone ?? '',
+          time_zone: s.time_zone ?? DEFAULT_TIME_ZONE,
         })
       }
       setLoading(false)
@@ -77,7 +78,7 @@ export default function BusinessSettingsAdmin() {
       business_address: form.business_address.trim(),
       slot_interval_minutes: Number(form.slot_interval_minutes),
       booking_notice_hours: Number(form.booking_notice_hours),
-      time_zone: form.time_zone.trim() || 'America/New_York',
+      time_zone: form.time_zone.trim() || DEFAULT_TIME_ZONE,
     }
     const op = existingId
       ? supabase.from('business_settings').update(payload).eq('id', existingId)
@@ -226,14 +227,19 @@ export default function BusinessSettingsAdmin() {
                 </p>
               </Field>
               <Field icon={<Globe className="w-4 h-4" />} label="Time Zone">
-                <input
+                <select
                   className="input mt-2"
-                  placeholder="America/New_York"
                   value={form.time_zone}
                   onChange={(e) => setForm({ ...form, time_zone: e.target.value })}
-                />
+                >
+                  {timeZoneOptions(form.time_zone).map((tz) => (
+                    <option key={tz} value={tz}>
+                      {tz}
+                    </option>
+                  ))}
+                </select>
                 <p className="text-xs text-ink-500 mt-2">
-                  IANA time zone, e.g. America/New_York
+                  Bookings, availability and booking notice use this time zone.
                 </p>
               </Field>
             </div>

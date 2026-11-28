@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { format, parse } from 'date-fns'
 import { CalendarOff, Plus, Trash2 } from 'lucide-react'
 import { supabase } from '../../../lib/supabase'
-import type { BlockedDate } from '../../../types/database'
+import type { BlockedDate, BusinessSettings } from '../../../types/database'
+import { businessToday, resolveTimeZone } from '../../../utils/businessTime'
 import { PageHeader } from '../ui'
 
 export default function BlockedDatesAdmin() {
@@ -12,6 +13,8 @@ export default function BlockedDatesAdmin() {
   const [reason, setReason] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // Business time zone for "today"; null = use the device date.
+  const [zone, setZone] = useState<string | null>(null)
 
   async function load() {
     setLoading(true)
@@ -25,6 +28,15 @@ export default function BlockedDatesAdmin() {
 
   useEffect(() => {
     load()
+    ;(async () => {
+      const { data, error } = await supabase
+        .from('business_settings')
+        .select('*')
+        .order('created_at', { ascending: true })
+        .limit(1)
+        .maybeSingle()
+      if (!error) setZone(resolveTimeZone(data as BusinessSettings | null))
+    })()
   }, [])
 
   async function add() {
@@ -50,7 +62,7 @@ export default function BlockedDatesAdmin() {
     if (error) load()
   }
 
-  const today = format(new Date(), 'yyyy-MM-dd')
+  const today = format(zone ? businessToday(zone) : new Date(), 'yyyy-MM-dd')
 
   return (
     <div>

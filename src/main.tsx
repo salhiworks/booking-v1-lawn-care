@@ -1,10 +1,12 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
+import SetupRequired from './components/SetupRequired'
+import { isSupabaseConfigured } from './lib/supabase'
 import './index.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    {import.meta.env.PROD && !isSupabaseConfigured ? <SetupRequired /> : <App />}
   </StrictMode>
 )
