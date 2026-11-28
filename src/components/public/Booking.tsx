@@ -22,15 +22,15 @@ import {
   Sparkles,
   User,
 } from 'lucide-react'
-import { supabase } from '../../lib/supabase'
+import { isSupabaseConfigured, supabase } from '../../lib/supabase'
 import type {
-  Appointment,
   BlockedDate,
   BusinessHour,
   BusinessSettings,
   Service,
 } from '../../types/database'
-import { buildAvailableSlots, type TimeSlot } from '../../utils/availability'
+import { buildAvailableSlots, type BookedSlot, type TimeSlot } from '../../utils/availability'
+import { businessNow } from '../../utils/businessTime'
 import { formatDuration, formatPrice, toDateKey, toTimeKey } from '../../utils/format'
 import { BOOKING_AMBIENT, getServiceImage } from '../../utils/serviceImages'
 
@@ -56,7 +56,8 @@ export default function Booking({ settings, preselected, onPreselectedConsumed }
   const [services, setServices] = useState<Service[]>([])
   const [hours, setHours] = useState<BusinessHour[]>([])
   const [blocked, setBlocked] = useState<BlockedDate[]>([])
-  const [dayAppointments, setDayAppointments] = useState<Appointment[]>([])
+  const [dayAppointments, setDayAppointments] = useState<BookedSlot[]>([])
+  const [busyRefresh, setBusyRefresh] = useState(0)
   const [servicesLoading, setServicesLoading] = useState(true)
   const [slotsLoading, setSlotsLoading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -102,25 +103,30 @@ export default function Booking({ settings, preselected, onPreselectedConsumed }
     }
   }, [preselected, onPreselectedConsumed])
 
-  // load appointments for the visible month when date selection happens
+  // load busy times (no personal data) for the selected date
   useEffect(() => {
     if (!selectedDate) return
+    if (!isSupabaseConfigured) {
+      setDayAppointments([])
+      return
+    }
     let cancelled = false
     setSlotsLoading(true)
     ;(async () => {
       const dateKey = toDateKey(selectedDate)
-      const { data } = await supabase
-        .from('appointments')
-        .select('*')
-        .eq('appointment_date', dateKey)
+      const { data, error } = await supabase.rpc('get_booked_slots', {
+        p_from: dateKey,
+        p_to: dateKey,
+      })
       if (cancelled) return
-      setDayAppointments((data ?? []) as Appointment[])
+      if (error) console.warn('Could not load booked times', error)
+      setDayAppointments(error ? [] : ((data ?? []) as BookedSlot[]))
       setSlotsLoading(false)
     })()
     return () => {
       cancelled = true
     }
-  }, [selectedDate])
+  }, [selectedDate, busyRefresh])
 
   const slots = useMemo(() => {
     if (!selectedService || !selectedDate) return []
@@ -131,6 +137,7 @@ export default function Booking({ settings, preselected, onPreselectedConsumed }
       settings,
       blocked,
       appointments: dayAppointments,
+      now: businessNow(settings?.time_zone),
     })
   }, [selectedService, selectedDate, hours, settings, blocked, dayAppointments])
 
@@ -162,6 +169,15 @@ export default function Booking({ settings, preselected, onPreselectedConsumed }
       }
       const { error } = await supabase.from('appointments').insert(payload)
       if (error) {
+        if (error.code === '23P01') {
+          setSubmitError(
+            error.message || 'That time was just booked. Please choose another time.'
+          )
+          setSelectedSlot(null)
+          setBusyRefresh((n) => n + 1)
+          setStep(2)
+          return
+        }
         setSubmitError(error.message || 'We could not submit your appointment. Please try again.')
         return
       }
@@ -307,7 +323,11 @@ export default function Booking({ settings, preselected, onPreselectedConsumed }
                     blocked={blocked}
                     hours={hours}
                     settings={settings}
-                    onContinue={() => setStep(3)}
+                    notice={submitError}
+                    onContinue={() => {
+                      setSubmitError(null)
+                      setStep(3)
+                    }}
                   />
                 )}
 
@@ -437,6 +457,7 @@ function StepDateTime({
   blocked,
   hours,
   settings,
+  notice,
   onContinue,
 }: {
   service: Service
@@ -449,11 +470,12 @@ function StepDateTime({
   blocked: BlockedDate[]
   hours: BusinessHour[]
   settings: BusinessSettings
+  notice?: string | null
   onContinue: () => void
 }) {
-  const [viewMonth, setViewMonth] = useState<Date>(startOfMonth(new Date()))
+  const today = startOfDay(businessNow(settings?.time_zone))
+  const [viewMonth, setViewMonth] = useState<Date>(startOfMonth(today))
 
-  const today = startOfDay(new Date())
   const blockedSet = useMemo(() => new Set(blocked.map((b) => b.blocked_date)), [blocked])
   const closedWeekdays = useMemo(() => {
     const set = new Set<number>()
@@ -571,6 +593,11 @@ function StepDateTime({
         <div className="text-xs uppercase tracking-wider text-ink-500 mb-3">
           Available time slots
         </div>
+        {notice && (
+          <div className="mb-3 rounded-xl bg-red-50 border border-red-100 text-red-700 px-4 py-3 text-sm">
+            {notice}
+          </div>
+        )}
         {!selectedDate && (
           <div className="rounded-2xl border border-dashed border-ink-200 bg-cream-50/50 p-8 text-center">
             <CalendarIcon className="w-6 h-6 text-forest-700 mx-auto mb-2" />

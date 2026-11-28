@@ -14,6 +14,7 @@ export default function Appointments() {
   const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState<'all' | AppointmentStatus>('all')
   const [query, setQuery] = useState('')
+  const [actionError, setActionError] = useState<string | null>(null)
 
   async function load() {
     setLoading(true)
@@ -52,11 +53,22 @@ export default function Appointments() {
   }, [appointments, filter, query, svcMap])
 
   async function updateStatus(id: string, status: AppointmentStatus) {
+    const previous = appointments.find((a) => a.id === id)?.status
+    setActionError(null)
     setAppointments((prev) => prev.map((a) => (a.id === id ? { ...a, status } : a)))
     const { error } = await supabase.from('appointments').update({ status }).eq('id', id)
     if (error) {
-      // rollback by reload
-      await load()
+      // keep the previous value
+      if (previous) {
+        setAppointments((prev) =>
+          prev.map((a) => (a.id === id ? { ...a, status: previous } : a))
+        )
+      }
+      setActionError(
+        error.code === '23P01'
+          ? 'This time overlaps another booking.'
+          : error.message || 'Could not update this appointment. Please try again.'
+      )
     }
   }
 
@@ -72,6 +84,12 @@ export default function Appointments() {
         title="Appointments"
         subtitle="Track and update every requested lawn care visit."
       />
+
+      {actionError && (
+        <div className="mb-6 rounded-xl bg-red-50 border border-red-100 text-red-700 px-4 py-3 text-sm">
+          {actionError}
+        </div>
+      )}
 
       <div className="card p-4 mb-6 flex flex-col md:flex-row gap-3 md:items-center md:justify-between">
         <div className="flex flex-wrap gap-2">

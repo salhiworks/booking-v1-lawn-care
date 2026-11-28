@@ -8,6 +8,9 @@ import type {
 } from '../types/database'
 import { combineDateAndTime, toDateKey } from './format'
 
+/** A busy time as returned by the get_booked_slots RPC (no status or personal data). */
+export type BookedSlot = Pick<Appointment, 'appointment_date' | 'start_time' | 'end_time'>
+
 export type TimeSlot = {
   start: Date
   end: Date
@@ -26,7 +29,7 @@ function parseHHMM(t: string): { h: number; m: number } {
  *  - business_settings.slot_interval_minutes
  *  - business_settings.booking_notice_hours
  *  - blocked dates
- *  - existing non-cancelled appointments (for overlap check)
+ *  - busy times from get_booked_slots (pending/confirmed only) for the overlap check
  */
 export function buildAvailableSlots(params: {
   date: Date
@@ -34,7 +37,7 @@ export function buildAvailableSlots(params: {
   hours: BusinessHour[]
   settings: BusinessSettings | null
   blocked: BlockedDate[]
-  appointments: Appointment[]
+  appointments: BookedSlot[]
   now?: Date
 }): TimeSlot[] {
   const { date, service, hours, settings, blocked, appointments, now } = params
@@ -61,7 +64,7 @@ export function buildAvailableSlots(params: {
 
   // Pre-compute existing busy windows for this date
   const busy: { start: Date; end: Date }[] = appointments
-    .filter((a) => a.appointment_date === dateKey && a.status !== 'cancelled')
+    .filter((a) => a.appointment_date === dateKey)
     .map((a) => {
       const s = parseHHMM(a.start_time)
       const e = parseHHMM(a.end_time)

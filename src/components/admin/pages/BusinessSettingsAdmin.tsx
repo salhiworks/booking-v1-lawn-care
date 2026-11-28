@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import {
   Building2,
   Clock4,
+  Globe,
   Hash,
   Loader2,
   Mail,
@@ -20,6 +21,7 @@ type FormState = {
   business_address: string
   slot_interval_minutes: number
   booking_notice_hours: number
+  time_zone: string
 }
 
 const EMPTY: FormState = {
@@ -29,6 +31,7 @@ const EMPTY: FormState = {
   business_address: '',
   slot_interval_minutes: 30,
   booking_notice_hours: 4,
+  time_zone: '',
 }
 
 export default function BusinessSettingsAdmin() {
@@ -57,6 +60,7 @@ export default function BusinessSettingsAdmin() {
           business_address: s.business_address ?? '',
           slot_interval_minutes: s.slot_interval_minutes ?? 30,
           booking_notice_hours: s.booking_notice_hours ?? 4,
+          time_zone: s.time_zone ?? '',
         })
       }
       setLoading(false)
@@ -73,6 +77,7 @@ export default function BusinessSettingsAdmin() {
       business_address: form.business_address.trim(),
       slot_interval_minutes: Number(form.slot_interval_minutes),
       booking_notice_hours: Number(form.booking_notice_hours),
+      time_zone: form.time_zone.trim() || 'America/New_York',
     }
     const op = existingId
       ? supabase.from('business_settings').update(payload).eq('id', existingId)
@@ -218,6 +223,17 @@ export default function BusinessSettingsAdmin() {
                 />
                 <p className="text-xs text-ink-500 mt-2">
                   Minimum hours of notice required before a homeowner can book a slot.
+                </p>
+              </Field>
+              <Field icon={<Globe className="w-4 h-4" />} label="Time Zone">
+                <input
+                  className="input mt-2"
+                  placeholder="America/New_York"
+                  value={form.time_zone}
+                  onChange={(e) => setForm({ ...form, time_zone: e.target.value })}
+                />
+                <p className="text-xs text-ink-500 mt-2">
+                  IANA time zone, e.g. America/New_York
                 </p>
               </Field>
             </div>
