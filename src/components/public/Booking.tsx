@@ -300,7 +300,7 @@ export default function Booking({
                 'Choose a lawn care service',
                 'Select a date & time slot',
                 'Share your details',
-                'Confirmation in your inbox',
+                'Request received',
               ].map((label, i) => {
                 const idx = (i + 1) as Step
                 const active = step === idx
