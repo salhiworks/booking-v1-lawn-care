@@ -9,7 +9,12 @@ import { useBusinessSettings } from '../hooks/useBusinessSettings'
 import type { Service } from '../types/database'
 
 export default function PublicSite() {
-  const { settings, failed: settingsFailed, reload: reloadSettings } = useBusinessSettings()
+  const {
+    settings,
+    failed: settingsFailed,
+    missingTable: settingsMissing,
+    reload: reloadSettings,
+  } = useBusinessSettings()
   const [preselected, setPreselected] = useState<Service | null>(null)
 
   function scrollToBooking() {
@@ -40,6 +45,7 @@ export default function PublicSite() {
         <Booking
           settings={settings}
           settingsFailed={settingsFailed}
+          settingsMissing={settingsMissing}
           onRetrySettings={reloadSettings}
           preselected={preselected}
           onPreselectedConsumed={() => setPreselected(null)}

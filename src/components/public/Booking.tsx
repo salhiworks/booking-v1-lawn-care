@@ -22,7 +22,7 @@ import {
   Sparkles,
   User,
 } from 'lucide-react'
-import { isSupabaseConfigured, supabase } from '../../lib/supabase'
+import { isMissingTableError, isSupabaseConfigured, supabase } from '../../lib/supabase'
 import type {
   BlockedDate,
   BusinessHour,
@@ -37,6 +37,8 @@ import { BOOKING_AMBIENT, getServiceImage } from '../../utils/serviceImages'
 type Props = {
   settings: BusinessSettings
   settingsFailed?: boolean
+  // The settings table doesn't exist yet (fresh database, setup SQL not run).
+  settingsMissing?: boolean
   onRetrySettings?: () => void
   preselected?: Service | null
   onPreselectedConsumed?: () => void
@@ -45,6 +47,17 @@ type Props = {
 type Notice = { title: string; detail?: string; onRetry?: () => void }
 
 const LOAD_ERROR = "We couldn't load the available times. Please try again."
+
+// Setup messages for the site owner: a fresh database vs an older one.
+const FRESH_DATABASE: Notice = {
+  title: "Online booking isn't set up yet.",
+  detail: 'Site owner: run the Full Setup SQL from the guide in the Supabase SQL Editor.',
+}
+const OUTDATED_DATABASE: Notice = {
+  title: 'Online booking needs a database update.',
+  detail:
+    'Site owner: this database was set up with an earlier version of the guide. Don\'t run the Full Setup SQL again — it can\'t update existing tables. See "Database setup is out of date" in the project README.',
+}
 
 type Step = 1 | 2 | 3 | 4
 
@@ -60,6 +73,7 @@ const EMPTY_FORM: FormState = { full_name: '', email: '', phone: '', notes: '' }
 export default function Booking({
   settings,
   settingsFailed = false,
+  settingsMissing = false,
   onRetrySettings,
   preselected,
   onPreselectedConsumed,
@@ -75,6 +89,7 @@ export default function Booking({
   // get_booked_slots: "missing" = older SQL without the function.
   const [busyState, setBusyState] = useState<'ok' | 'missing' | 'failed'>('ok')
   const [catalogFailed, setCatalogFailed] = useState(false)
+  const [catalogMissing, setCatalogMissing] = useState(false)
   const [catalogAttempt, setCatalogAttempt] = useState(0)
   const [servicesLoading, setServicesLoading] = useState(true)
   const [slotsLoading, setSlotsLoading] = useState(false)
@@ -97,6 +112,7 @@ export default function Booking({
     let cancelled = false
     ;(async () => {
       setCatalogFailed(false)
+      setCatalogMissing(false)
       const [svc, hrs, blk] = await Promise.all([
         supabase.from('services').select('*').eq('is_active', true).order('price'),
         supabase.from('business_hours').select('*').order('weekday'),
@@ -104,6 +120,11 @@ export default function Booking({
       ])
       if (cancelled) return
       setCatalogFailed(Boolean(svc.error || hrs.error || blk.error))
+      setCatalogMissing(
+        isMissingTableError(svc.error) ||
+          isMissingTableError(hrs.error) ||
+          isMissingTableError(blk.error)
+      )
       setServices((svc.data ?? []) as Service[])
       setHours((hrs.data ?? []) as BusinessHour[])
       setBlocked((blk.data ?? []) as BlockedDate[])
@@ -171,14 +192,14 @@ export default function Booking({
   }
 
   // Shown instead of the time slots: never "all times free" on an error.
+  const tablesMissing = settingsMissing || catalogMissing
   const bookingNotice: Notice | null =
-    settingsFailed || catalogFailed || busyState === 'failed'
+    tablesMissing
+      ? FRESH_DATABASE
+      : settingsFailed || catalogFailed || busyState === 'failed'
       ? { title: LOAD_ERROR, onRetry: retryLoad }
       : busyState === 'missing' || (!zone && settings.time_zone === undefined)
-      ? {
-          title: "Online booking isn't set up yet.",
-          detail: 'Site owner: run the Full Setup SQL from the guide in the Supabase SQL Editor.',
-        }
+      ? OUTDATED_DATABASE
       : !zone
       ? {
           title: "Online booking isn't set up yet.",
@@ -358,7 +379,9 @@ export default function Booking({
                     services={services}
                     loading={servicesLoading}
                     loadNotice={
-                      settingsFailed || catalogFailed
+                      tablesMissing
+                        ? FRESH_DATABASE
+                        : settingsFailed || catalogFailed
                         ? { title: LOAD_ERROR, onRetry: retryLoad }
                         : null
                     }
@@ -680,7 +703,7 @@ function StepDateTime({
           Available time slots
         </div>
         {notice && (
-          <div className="mb-3 rounded-xl bg-red-50 border border-red-100 text-red-700 px-4 py-3 text-sm">
+          <div role="alert" className="mb-3 rounded-xl bg-red-50 border border-red-100 text-red-700 px-4 py-3 text-sm">
             {notice}
           </div>
         )}
@@ -822,7 +845,7 @@ function StepDetails({
         </div>
 
         {error && (
-          <div className="rounded-xl bg-red-50 border border-red-100 text-red-700 px-4 py-3 text-sm">
+          <div role="alert" className="rounded-xl bg-red-50 border border-red-100 text-red-700 px-4 py-3 text-sm">
             {error}
           </div>
         )}
@@ -838,7 +861,7 @@ function StepDetails({
             </>
           ) : (
             <>
-              Confirm appointment
+              Request appointment
               <ArrowRight className="w-4 h-4" />
             </>
           )}
@@ -921,7 +944,7 @@ function StepSuccess({
   onReset: () => void
 }) {
   return (
-    <div className="text-center max-w-2xl mx-auto py-4">
+    <div role="status" className="text-center max-w-2xl mx-auto py-4">
       <div className="mx-auto w-16 h-16 rounded-full bg-forest-700 text-cream-50 grid place-items-center shadow-lift">
         <Check className="w-7 h-7" strokeWidth={2.6} />
       </div>

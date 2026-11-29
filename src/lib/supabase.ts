@@ -30,6 +30,11 @@ function envIsValid(url?: string, key?: string): boolean {
 
 export const isSupabaseConfigured = envIsValid(rawUrl, rawKey)
 
+// A fresh Supabase project without the booking tables (Full Setup SQL not run yet).
+export function isMissingTableError(error: { code?: string } | null | undefined): boolean {
+  return error?.code === 'PGRST205' || error?.code === '42P01'
+}
+
 /**
  * Build a chainable stub that mimics enough of the Supabase JS client surface
  * so existing component code (.from(...).select().eq().order().limit().maybeSingle(),

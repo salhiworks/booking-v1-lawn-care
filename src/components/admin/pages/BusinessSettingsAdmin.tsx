@@ -25,6 +25,8 @@ type FormState = {
   time_zone: string
 }
 
+const TZ_REMINDER_KEY = 'bookingV1:tzReminderDismissed'
+
 const EMPTY: FormState = {
   business_name: '',
   business_email: '',
@@ -42,6 +44,24 @@ export default function BusinessSettingsAdmin() {
   const [saving, setSaving] = useState(false)
   const [savedAt, setSavedAt] = useState<Date | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // The saved time zone (no row yet = the default the booking flow uses).
+  const [savedTimeZone, setSavedTimeZone] = useState<string | null>(DEFAULT_TIME_ZONE)
+  const [tzReminderDismissed, setTzReminderDismissed] = useState(() => {
+    try {
+      return localStorage.getItem(TZ_REMINDER_KEY) === '1'
+    } catch {
+      return false
+    }
+  })
+
+  function dismissTzReminder() {
+    setTzReminderDismissed(true)
+    try {
+      localStorage.setItem(TZ_REMINDER_KEY, '1')
+    } catch {
+      // Storage unavailable: hidden for this visit only.
+    }
+  }
 
   useEffect(() => {
     ;(async () => {
@@ -63,6 +83,7 @@ export default function BusinessSettingsAdmin() {
           booking_notice_hours: s.booking_notice_hours ?? 4,
           time_zone: s.time_zone ?? DEFAULT_TIME_ZONE,
         })
+        setSavedTimeZone(s.time_zone ?? null)
       }
       setLoading(false)
     })()
@@ -98,6 +119,7 @@ export default function BusinessSettingsAdmin() {
         .maybeSingle()
       if (data?.id) setExistingId(data.id as string)
     }
+    setSavedTimeZone(payload.time_zone)
     setSavedAt(new Date())
     setSaving(false)
   }
@@ -241,6 +263,19 @@ export default function BusinessSettingsAdmin() {
                 <p className="text-xs text-ink-500 mt-2">
                   Bookings, availability and booking notice use this time zone.
                 </p>
+                {savedTimeZone === DEFAULT_TIME_ZONE && !tzReminderDismissed && (
+                  <p className="text-xs text-ink-500 mt-2">
+                    Is this your business's time zone? The sample setup uses {DEFAULT_TIME_ZONE}.
+                    Choose yours so available times and booking notice are right.{' '}
+                    <button
+                      type="button"
+                      onClick={dismissTzReminder}
+                      className="font-semibold text-forest-800 underline underline-offset-2 hover:text-forest-900"
+                    >
+                      It's correct
+                    </button>
+                  </p>
+                )}
               </Field>
             </div>
           </section>

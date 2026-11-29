@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { supabase } from '../lib/supabase'
+import { isMissingTableError, supabase } from '../lib/supabase'
 import type { BusinessSettings } from '../types/database'
 import { DEFAULT_TIME_ZONE } from '../utils/businessTime'
 
@@ -20,12 +20,15 @@ export function useBusinessSettings() {
   const [settings, setSettings] = useState<BusinessSettings | null>(null)
   const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState(false)
+  // The settings table doesn't exist: a fresh database without the setup SQL.
+  const [missingTable, setMissingTable] = useState(false)
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     let cancelled = false
     ;(async () => {
       setFailed(false)
+      setMissingTable(false)
       const { data, error } = await supabase
         .from('business_settings')
         .select('*')
@@ -35,6 +38,7 @@ export function useBusinessSettings() {
       if (cancelled) return
       // A failed load is not "no settings": booking shows a retry message.
       if (error) setFailed(true)
+      if (isMissingTableError(error)) setMissingTable(true)
       if (error || !data) {
         setSettings(FALLBACK)
       } else {
@@ -54,5 +58,5 @@ export function useBusinessSettings() {
 
   const reload = () => setAttempt((n) => n + 1)
 
-  return { settings: settings ?? FALLBACK, loading, failed, reload }
+  return { settings: settings ?? FALLBACK, loading, failed, missingTable, reload }
 }

@@ -43,3 +43,12 @@ Admin access is granted only when the authenticated `auth.user.id` exists as a r
 - `src/utils/serviceImages.ts` – Replaceable image URL map
 - `src/components/public/*` – Public site (Navbar, Hero, Services, About, Booking, Footer)
 - `src/components/admin/*` – Admin dashboard (Auth, Sidebar, pages)
+
+## Troubleshooting
+
+### Database setup is out of date
+
+- The booking page says **Online booking needs a database update.** when your Supabase project was created with an earlier version of the setup SQL, before the booking rules (the busy-times function and the business time zone).
+- The Full Setup SQL is for a new, empty project; on an existing project it stops at the first table that already exists.
+- **Site not live yet:** create a new Supabase project, run the latest Full Setup SQL from the guide, and update the two environment variables (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`).
+- **Live site with real bookings:** don't delete anything; contact Profit Studio support at https://profitstudio.app/support for help updating the existing database.
