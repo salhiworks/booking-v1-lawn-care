@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useId, useState, type ReactNode } from 'react'
 import {
   Building2,
   Clock4,
@@ -38,6 +38,7 @@ const EMPTY: FormState = {
 }
 
 export default function BusinessSettingsAdmin() {
+  const uid = useId()
   const [existingId, setExistingId] = useState<string | null>(null)
   const [form, setForm] = useState<FormState>(EMPTY)
   const [loading, setLoading] = useState(true)
@@ -145,12 +146,12 @@ export default function BusinessSettingsAdmin() {
       />
 
       {error && (
-        <div className="rounded-xl bg-red-50 border border-red-100 text-red-700 px-4 py-3 text-sm mb-4">
+        <div role="alert" className="rounded-xl bg-red-50 border border-red-100 text-red-700 px-4 py-3 text-sm mb-4">
           {error}
         </div>
       )}
       {savedAt && (
-        <div className="rounded-xl bg-forest-50 border border-forest-100 text-forest-800 px-4 py-3 text-sm mb-4">
+        <div role="status" className="rounded-xl bg-forest-50 border border-forest-100 text-forest-800 px-4 py-3 text-sm mb-4">
           Saved · {savedAt.toLocaleTimeString()}
         </div>
       )}
@@ -170,31 +171,36 @@ export default function BusinessSettingsAdmin() {
               <Field
                 icon={<Building2 className="w-4 h-4" />}
                 label="Company name"
+                htmlFor={`${uid}-name`}
               >
                 <input
+                  id={`${uid}-name`}
                   className="input mt-2"
                   value={form.business_name}
                   onChange={(e) => setForm({ ...form, business_name: e.target.value })}
                 />
               </Field>
-              <Field icon={<Mail className="w-4 h-4" />} label="Company email">
+              <Field icon={<Mail className="w-4 h-4" />} label="Company email" htmlFor={`${uid}-email`}>
                 <input
+                  id={`${uid}-email`}
                   type="email"
                   className="input mt-2"
                   value={form.business_email}
                   onChange={(e) => setForm({ ...form, business_email: e.target.value })}
                 />
               </Field>
-              <Field icon={<Phone className="w-4 h-4" />} label="Company phone">
+              <Field icon={<Phone className="w-4 h-4" />} label="Company phone" htmlFor={`${uid}-phone`}>
                 <input
+                  id={`${uid}-phone`}
                   type="tel"
                   className="input mt-2"
                   value={form.business_phone}
                   onChange={(e) => setForm({ ...form, business_phone: e.target.value })}
                 />
               </Field>
-              <Field icon={<MapPin className="w-4 h-4" />} label="Company address">
+              <Field icon={<MapPin className="w-4 h-4" />} label="Company address" htmlFor={`${uid}-address`}>
                 <textarea
+                  id={`${uid}-address`}
                   rows={2}
                   className="input mt-2 resize-none"
                   value={form.business_address}
@@ -212,8 +218,9 @@ export default function BusinessSettingsAdmin() {
               Controls how booking slots are generated on the public site.
             </p>
             <div className="mt-5 space-y-4">
-              <Field icon={<Hash className="w-4 h-4" />} label="Slot interval (minutes)">
+              <Field icon={<Hash className="w-4 h-4" />} label="Slot interval (minutes)" htmlFor={`${uid}-slot`}>
                 <input
+                  id={`${uid}-slot`}
                   type="number"
                   min={5}
                   step={5}
@@ -230,8 +237,9 @@ export default function BusinessSettingsAdmin() {
                   How frequently the booking page offers a starting time (e.g. every 30 min).
                 </p>
               </Field>
-              <Field icon={<Clock4 className="w-4 h-4" />} label="Booking notice (hours)">
+              <Field icon={<Clock4 className="w-4 h-4" />} label="Booking notice (hours)" htmlFor={`${uid}-notice`}>
                 <input
+                  id={`${uid}-notice`}
                   type="number"
                   min={0}
                   step={1}
@@ -248,8 +256,9 @@ export default function BusinessSettingsAdmin() {
                   Minimum hours of notice required before a homeowner can book a slot.
                 </p>
               </Field>
-              <Field icon={<Globe className="w-4 h-4" />} label="Time Zone">
+              <Field icon={<Globe className="w-4 h-4" />} label="Time Zone" htmlFor={`${uid}-tz`}>
                 <select
+                  id={`${uid}-tz`}
                   className="input mt-2"
                   value={form.time_zone}
                   onChange={(e) => setForm({ ...form, time_zone: e.target.value })}
@@ -288,17 +297,19 @@ export default function BusinessSettingsAdmin() {
 function Field({
   icon,
   label,
+  htmlFor,
   children,
 }: {
   icon: ReactNode
   label: string
+  htmlFor: string
   children: ReactNode
 }) {
   return (
     <div>
       <div className="flex items-center gap-2 text-forest-700">
         {icon}
-        <span className="label">{label}</span>
+        <label htmlFor={htmlFor} className="label">{label}</label>
       </div>
       {children}
     </div>

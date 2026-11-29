@@ -242,6 +242,7 @@ function StatusSelect({
     <div className="flex items-center gap-2">
       <StatusBadge status={value} />
       <select
+        aria-label="Appointment status"
         className="input py-2 text-sm w-auto"
         value={value}
         onChange={(e) => onChange(e.target.value as AppointmentStatus)}

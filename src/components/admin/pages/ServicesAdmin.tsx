@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Edit3, Plus, Power, PowerOff } from 'lucide-react'
 import { supabase } from '../../../lib/supabase'
 import type { Service } from '../../../types/database'
@@ -24,6 +24,7 @@ const EMPTY: FormState = {
 }
 
 export default function ServicesAdmin() {
+  const uid = useId()
   const [services, setServices] = useState<Service[]>([])
   const [loading, setLoading] = useState(true)
   const [modalOpen, setModalOpen] = useState(false)
@@ -218,8 +219,9 @@ export default function ServicesAdmin() {
       >
         <div className="space-y-4">
           <div>
-            <label className="label">Service name</label>
+            <label htmlFor={`${uid}-name`} className="label">Service name</label>
             <input
+              id={`${uid}-name`}
               className="input mt-2"
               placeholder="Weekly Lawn Mowing"
               value={form.name}
@@ -227,8 +229,9 @@ export default function ServicesAdmin() {
             />
           </div>
           <div>
-            <label className="label">Description</label>
+            <label htmlFor={`${uid}-description`} className="label">Description</label>
             <textarea
+              id={`${uid}-description`}
               className="input mt-2 resize-none"
               rows={3}
               placeholder="What's included in this lawn care visit?"
@@ -238,8 +241,9 @@ export default function ServicesAdmin() {
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="label">Duration (minutes)</label>
+              <label htmlFor={`${uid}-duration`} className="label">Duration (minutes)</label>
               <input
+                id={`${uid}-duration`}
                 type="number"
                 min={5}
                 step={5}
@@ -251,8 +255,9 @@ export default function ServicesAdmin() {
               />
             </div>
             <div>
-              <label className="label">Price (USD)</label>
+              <label htmlFor={`${uid}-price`} className="label">Price (USD)</label>
               <input
+                id={`${uid}-price`}
                 type="number"
                 min={0}
                 step="0.01"

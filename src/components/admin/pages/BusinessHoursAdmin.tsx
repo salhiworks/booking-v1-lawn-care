@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Loader2, Save } from 'lucide-react'
 import { supabase } from '../../../lib/supabase'
 import type { BusinessHour } from '../../../types/database'
@@ -19,6 +19,7 @@ function trimSeconds(t: string): string {
 }
 
 export default function BusinessHoursAdmin() {
+  const uid = useId()
   const [rows, setRows] = useState<BusinessHour[]>([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -175,8 +176,9 @@ export default function BusinessHoursAdmin() {
 
               <div className="sm:col-span-6 grid grid-cols-2 gap-3">
                 <div>
-                  <label className="label text-[10px]">Start</label>
+                  <label htmlFor={`${uid}-${r.weekday}-start`} className="label text-[10px]">Start</label>
                   <input
+                    id={`${uid}-${r.weekday}-start`}
                     type="time"
                     disabled={!r.is_open}
                     value={trimSeconds(r.start_time)}
@@ -187,8 +189,9 @@ export default function BusinessHoursAdmin() {
                   />
                 </div>
                 <div>
-                  <label className="label text-[10px]">End</label>
+                  <label htmlFor={`${uid}-${r.weekday}-end`} className="label text-[10px]">End</label>
                   <input
+                    id={`${uid}-${r.weekday}-end`}
                     type="time"
                     disabled={!r.is_open}
                     value={trimSeconds(r.end_time)}

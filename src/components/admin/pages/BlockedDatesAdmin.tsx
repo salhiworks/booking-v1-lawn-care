@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { format, parse } from 'date-fns'
 import { CalendarOff, Plus, Trash2 } from 'lucide-react'
 import { supabase } from '../../../lib/supabase'
@@ -7,6 +7,7 @@ import { businessToday, resolveTimeZone } from '../../../utils/businessTime'
 import { PageHeader } from '../ui'
 
 export default function BlockedDatesAdmin() {
+  const uid = useId()
   const [items, setItems] = useState<BlockedDate[]>([])
   const [loading, setLoading] = useState(true)
   const [date, setDate] = useState('')
@@ -78,8 +79,9 @@ export default function BlockedDatesAdmin() {
           </h3>
           <div className="mt-4 space-y-3">
             <div>
-              <label className="label">Date</label>
+              <label htmlFor={`${uid}-date`} className="label">Date</label>
               <input
+                id={`${uid}-date`}
                 type="date"
                 min={today}
                 value={date}
@@ -88,8 +90,9 @@ export default function BlockedDatesAdmin() {
               />
             </div>
             <div>
-              <label className="label">Reason (optional)</label>
+              <label htmlFor={`${uid}-reason`} className="label">Reason (optional)</label>
               <input
+                id={`${uid}-reason`}
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="Holiday, training, weather…"
