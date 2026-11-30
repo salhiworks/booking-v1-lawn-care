@@ -4,7 +4,7 @@
  */
 const IMG = {
   mowing:
-    'https://images.unsplash.com/photo-1592417817098-8fd3d9eb14a5?auto=format&fit=crop&w=1400&q=80',
+    'https://images.unsplash.com/photo-1590820292118-e256c3ac2676?auto=format&fit=crop&w=1400&q=80',
   maintenance:
     'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=1400&q=80',
   hedge:
@@ -12,7 +12,7 @@ const IMG = {
   cleanup:
     'https://images.unsplash.com/photo-1508349937151-22b68b72d5b1?auto=format&fit=crop&w=1400&q=80',
   fertilization:
-    'https://images.unsplash.com/photo-1571566882372-1598d88abd90?auto=format&fit=crop&w=1400&q=80',
+    'https://images.unsplash.com/photo-1533460004989-cef01064af7e?auto=format&fit=crop&w=1400&q=80',
   consultation:
     'https://images.unsplash.com/photo-1591857177580-dc82b9ac4e1e?auto=format&fit=crop&w=1400&q=80',
   generic:
@@ -35,10 +35,10 @@ export const HERO_IMAGE =
   'https://images.unsplash.com/photo-1558904541-efa843a96f01?auto=format&fit=crop&w=2000&q=80'
 
 export const ABOUT_IMAGE_PRIMARY =
-  'https://images.unsplash.com/photo-1592417817098-8fd3d9eb14a5?auto=format&fit=crop&w=1400&q=80'
+  'https://images.unsplash.com/photo-1780419748459-075ce111534a?auto=format&fit=crop&w=1400&q=80'
 
 export const ABOUT_IMAGE_SECONDARY =
   'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=1000&q=80'
 
 export const BOOKING_AMBIENT =
-  'https://images.unsplash.com/photo-1572177812156-58036aae439c?auto=format&fit=crop&w=1400&q=80'
+  'https://images.unsplash.com/photo-1738193830098-2d92352a1856?auto=format&fit=crop&w=1400&q=80'
