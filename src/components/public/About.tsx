@@ -4,13 +4,13 @@ import { ABOUT_IMAGE_PRIMARY, ABOUT_IMAGE_SECONDARY } from '../../utils/serviceI
 const POINTS = [
   {
     icon: Users2,
-    title: 'A consistent service team',
-    text: 'The same uniformed crew visits week after week. They get to know your yard, your gate code, and your preferences.',
+    title: 'Visits built around your yard',
+    text: 'Share your gate code and preferences when you book, so each visit starts with the details that matter.',
   },
   {
     icon: Truck,
-    title: 'The right equipment, on time',
-    text: 'Commercial-grade mowers, edgers, and trimmers maintained weekly. Crisp lines, clean edges, no surprises.',
+    title: 'The right equipment',
+    text: 'Mowers, edgers, and trimmers suited to the job. Crisp lines, clean edges, no surprises.',
   },
   {
     icon: Leaf,
@@ -20,10 +20,10 @@ const POINTS = [
 ]
 
 const CHECKLIST = [
-  'Licensed & insured',
+  'Local lawn care service',
   'Transparent, flat-rate pricing',
   'Easy online booking & reschedule',
-  'Satisfaction-guaranteed visits',
+  'Seasonal cleanups on request',
 ]
 
 export default function About() {
@@ -43,8 +43,8 @@ export default function About() {
                 />
               </div>
               <div className="absolute -bottom-5 -right-5 bg-white rounded-2xl shadow-lift p-4 border border-white">
-                <div className="text-xs uppercase tracking-wider text-ink-500">Avg. visit</div>
-                <div className="font-display text-2xl font-semibold text-forest-900">45 min</div>
+                <div className="text-xs uppercase tracking-wider text-ink-500">Booking</div>
+                <div className="font-display text-2xl font-semibold text-forest-900">Online</div>
               </div>
             </div>
             <div className="col-span-4 flex flex-col gap-4 pt-10">
@@ -57,10 +57,10 @@ export default function About() {
                 />
               </div>
               <div className="rounded-2xl bg-forest-900 text-cream-50 p-4 shadow-card">
-                <div className="text-xs uppercase tracking-wider text-cream-50/70">Booked this week</div>
-                <div className="font-display text-2xl font-semibold mt-1">137 yards</div>
+                <div className="text-xs uppercase tracking-wider text-cream-50/70">Scheduling</div>
+                <div className="font-display text-2xl font-semibold mt-1">Your week</div>
                 <div className="mt-3 text-xs text-cream-50/80 leading-relaxed">
-                  Same-week scheduling across our service area.
+                  Pick a time that suits you, right on this site.
                 </div>
               </div>
             </div>

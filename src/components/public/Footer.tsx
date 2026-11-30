@@ -64,7 +64,7 @@ export default function Footer({ settings, onBook }: { settings: BusinessSetting
       <div className="border-t border-cream-50/10">
         <div className="container-px mx-auto max-w-7xl py-6 flex flex-col sm:flex-row gap-3 items-center justify-between text-sm text-cream-50/70">
           <span>© {new Date().getFullYear()} {settings.business_name}. All rights reserved.</span>
-          <span>Licensed & insured · Local lawn care service</span>
+          <span>Local lawn care service · Book online</span>
         </div>
       </div>
     </footer>

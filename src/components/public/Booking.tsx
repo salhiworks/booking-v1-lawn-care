@@ -292,7 +292,7 @@ export default function Booking({
             </h2>
             <p className="mt-4 text-ink-700 leading-relaxed">
               Pick a service, choose a date that works for you, and we'll handle the rest. We'll
-              confirm by email and arrive on time, every time.
+              confirm by email and plan your visit.
             </p>
 
             <ol className="mt-8 space-y-3">
@@ -340,9 +340,9 @@ export default function Booking({
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-forest-900/60 via-forest-900/10 to-transparent" />
                 <div className="absolute bottom-5 left-5 right-5 text-cream-50">
-                  <div className="text-xs uppercase tracking-wider opacity-80">Promise</div>
+                  <div className="text-xs uppercase tracking-wider opacity-80">How it works</div>
                   <div className="mt-1 font-display text-xl font-semibold leading-snug">
-                    On-time service or your next visit is on us.
+                    Book online, and we'll confirm your visit.
                   </div>
                 </div>
               </div>

@@ -48,8 +48,8 @@ export default function Services({ onSelectService }: Props) {
               Reliable lawn care for every yard
             </h2>
             <p className="mt-4 text-ink-700 text-base md:text-lg leading-relaxed">
-              From a quick weekly mow to a full seasonal cleanup, every visit is handled by an
-              insured team with the right equipment and a real eye for curb appeal.
+              From a quick weekly mow to a full seasonal cleanup, every visit is handled by our
+              local team with the right equipment and a real eye for curb appeal.
             </p>
           </div>
         </div>
