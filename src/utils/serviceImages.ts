@@ -8,7 +8,7 @@ const IMG = {
   maintenance:
     'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=1400&q=80',
   hedge:
-    'https://images.unsplash.com/photo-1599629954294-14df9ec8bc12?auto=format&fit=crop&w=1400&q=80',
+    'https://images.unsplash.com/photo-1543309959-4d45288d1629?auto=format&fit=crop&w=1400&q=80',
   cleanup:
     'https://images.unsplash.com/photo-1508349937151-22b68b72d5b1?auto=format&fit=crop&w=1400&q=80',
   fertilization:
