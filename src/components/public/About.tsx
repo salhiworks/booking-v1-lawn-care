@@ -51,7 +51,7 @@ export default function About() {
               <div className="aspect-square rounded-2xl overflow-hidden shadow-card border border-white">
                 <img
                   src={ABOUT_IMAGE_SECONDARY}
-                  alt="Edging detail along a clean walkway"
+                  alt="A garden trowel and pruning shears resting in fresh soil"
                   className="w-full h-full object-cover"
                   loading="lazy"
                 />
